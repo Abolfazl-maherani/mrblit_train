@@ -4,7 +4,11 @@ export function getErrorMessage(error: unknown, fallback = DEFAULT_ERROR_MESSAGE
   if (!axios.isAxiosError(error)) {
     return fallback
   }
-  const status = error.response.status
+  const status = error.response?.status
+  if (status === undefined) {
+    return fallback
+  }
+
   if (status >= 500) {
     return 'خطای سرور رخ داد. لطفاً کمی بعد دوباره تلاش کنید'
   }
