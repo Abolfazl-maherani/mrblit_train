@@ -3,6 +3,7 @@ import type { GetAvailableTrainsPayload, Train } from '@/services/train/train.ty
 import {
   getDepartureMinutes,
   getTrainClassesBySellType,
+  hasAvailableCapacity,
   isDepartureFromHour,
 } from '@/utils/train/trainRuls'
 
@@ -91,14 +92,37 @@ export function sortTrainTickets(tickets: TrainTicket[], sort: TrainSortOption) 
   })
 }
 
+export type TrainTicketsView = {
+  available: TrainTicket[]
+  unavailable: TrainTicket[]
+}
+
 export function mapTrainTicketsView(
   trains: Train[],
   options: {
     goAfter12: string | boolean
     sort: TrainSortOption
   },
-) {
+): TrainTicketsView {
   const tickets = mapTrainsToTickets(trains)
-  const filteredTickets = filterTrainTicketsByGoAfter12(tickets, options.goAfter12)
-  return sortTrainTickets(filteredTickets, options.sort)
+  const availableTickets: TrainTicket[] = []
+  const unavailableTickets: TrainTicket[] = []
+
+  for (const ticket of tickets) {
+    if (hasAvailableCapacity(ticket.capacity)) {
+      availableTickets.push(ticket)
+    } else {
+      unavailableTickets.push(ticket)
+    }
+  }
+
+  const filteredAvailableTickets = filterTrainTicketsByGoAfter12(
+    availableTickets,
+    options.goAfter12,
+  )
+
+  return {
+    available: sortTrainTickets(filteredAvailableTickets, options.sort),
+    unavailable: unavailableTickets,
+  }
 }

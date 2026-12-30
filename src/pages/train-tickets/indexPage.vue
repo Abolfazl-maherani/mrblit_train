@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import CardBox from '@/components/common/CardBox.vue';
-import EmptyState from '@/components/common/EmptyState.vue';
 import TrainFilterForm from '@/components/pages/train-tickets/TrainFilterForm.vue';
 import TrainSearchForm from '@/components/pages/train-tickets/TrainSearchForm.vue';
 import TrainSortForm from '@/components/pages/train-tickets/TrainSortForm.vue';
-import TrainTicketCard from '@/components/pages/train-tickets/TrainTicketCard.vue';
+import TrainTicketList from '@/components/pages/train-tickets/TrainTicketList.vue';
 import { useLoading } from '@/composables/useLoading';
 import { useTrainFilter, type TrainFilter } from '@/composables/train/useTrainFilter';
 import { toast } from '@/plugins/toast';
@@ -44,8 +43,6 @@ const trainVisibles = computed(() => {
     sort: currentSort.value,
   })
 })
-const hasTrain = computed(() => trainVisibles.value.length > 0
-)
 
 
 const { isLoading, enableLoading, disableLoading } = useLoading()
@@ -126,41 +123,10 @@ if (canFetchTrains.value)
           />
         </div>
 
-        <div class="flex min-w-0 flex-col gap-4">
-          <template v-if="isLoading">
-            <TrainTicketCard
-              v-for="index in 3"
-              :key="`skeleton-${index}`"
-              provider-name=""
-              wagon-name=""
-              :price="0"
-              from-location=""
-              to-location=""
-              :capacity="0"
-              is-loading
-            />
-          </template>
-
-          <template v-else-if="hasTrain">
-            <TrainTicketCard
-              v-for="(ticket) in trainVisibles"
-              :key="ticket.id"
-              :provider-name="ticket.providerName"
-              :wagon-name="ticket.wagonName"
-              :price="ticket.price"
-              :from-location="ticket.fromLocation"
-              :to-location="ticket.toLocation"
-              :capacity="ticket.capacity"
-              :departure-time="ticket.departureTime"
-            />
-          </template>
-
-          <EmptyState
-            v-else
-            title="هیچ قطاری یافت نشد"
-            message="اطلاعات جستجو را بررسی کنید"
-          />
-        </div>
+        <TrainTicketList
+          :trains="trainVisibles"
+          :is-loading="isLoading"
+        />
       </div>
     </section>
   </div>
