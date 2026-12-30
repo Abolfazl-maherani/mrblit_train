@@ -54,7 +54,7 @@ npm run build        # type-check + production build
 Set the API base URL in `.env`:
 
 ```
-VITE_API_TRAIN_BASE_URL=https://train.staging.mrblit.com/api
+VITE_API_TRAIN_BASE_URL=https://train.staging.mrbilit.com/api
 ```
 
 ## Usage
