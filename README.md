@@ -72,6 +72,8 @@ VITE_API_TRAIN_BASE_URL=https://train.staging.mrbilit.com/api
 5. Sort and filter forms use `props` and `emit` instead of `v-model` for clearer data flow and easier debugging.
 6. Search form validation errors are shown with toast.
 7. The page slug is validated against known cities. If a city is missing, the route goes to not-found. This was a fast, intentional choice; a more production-ready fallback was possible.
+9. Throttling: I implemented a throttling mechanism to prevent consecutive requests from being sent too frequently.
+10. Duplicate Request Prevention: I added a mechanism to compare the current search payload with the previous one while a request is still loading. If both payloads are identical, no additional API request is sent.
 
 ## Task Requirements
 
