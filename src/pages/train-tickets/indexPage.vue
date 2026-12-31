@@ -93,7 +93,7 @@ const fetchAvailableTrains = useThrottleFn(() => {
       if (requestId !== latestRequestId) return
       disableLoading()
     })
-}, 1500)
+}, 1000)
 
 onUnmounted(() => {
   latestRequestId += 1
