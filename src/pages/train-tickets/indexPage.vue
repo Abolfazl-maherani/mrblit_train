@@ -8,10 +8,11 @@ import { useLoading } from '@/composables/useLoading';
 import { useTrainFilter, type TrainFilter } from '@/composables/train/useTrainFilter';
 import { toast } from '@/plugins/toast';
 import { getAvailableTrains } from '@/services/train/train.service';
-import type { Train } from '@/services/train/train.type';
+import type { GetAvailableTrainsPayload, Train } from '@/services/train/train.type';
 import { mapTrainSearchToAvailableTrainsPayload, mapTrainTicketsView } from '@/utils/train/trainMapper';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { TrainFront } from '@lucide/vue';
+import { useThrottleFn } from '@vueuse/core';
 import { computed, onUnmounted, shallowRef } from 'vue';
 import { useTrainSort, type TrainSortOption } from '@/composables/train/useTrainSort';
 
@@ -25,7 +26,7 @@ const changeSortHandler = async (sort: TrainSortOption) => {
 }
 const searchHandler = async () => {
   await updateFilterRouteFromState()
-  fetchAvailableTrains()
+  await fetchAvailableTrains()
 }
 const changeFilterHandler = async (filterPayload: Pick<TrainFilter, 'goAfter12'>) => {
   Object.assign(filter, filterPayload)
@@ -48,11 +49,30 @@ const trainVisibles = computed(() => {
 const { isLoading, enableLoading, disableLoading } = useLoading()
 let abortController: AbortController | null = null
 let latestRequestId = 0
+let lastRequestPayload: GetAvailableTrainsPayload | null = null
 
-function fetchAvailableTrains() {
+const isSameSearchPayload = (
+  currentPayload: GetAvailableTrainsPayload,
+  previousPayload: GetAvailableTrainsPayload,
+) => {
+  return currentPayload.from === previousPayload.from
+    && currentPayload.to === previousPayload.to
+    && currentPayload.date === previousPayload.date
+}
+
+const fetchAvailableTrains = useThrottleFn(() => {
   const payload = mapTrainSearchToAvailableTrainsPayload(filter)
   if (!payload) return
 
+  if (
+    isLoading.value
+    && lastRequestPayload
+    && isSameSearchPayload(payload, lastRequestPayload)
+  ) {
+    return
+  }
+
+  lastRequestPayload = payload
   abortController?.abort?.()
   abortController = new AbortController()
   const { signal } = abortController
@@ -73,14 +93,16 @@ function fetchAvailableTrains() {
       if (requestId !== latestRequestId) return
       disableLoading()
     })
-}
+}, 1500)
 
 onUnmounted(() => {
   latestRequestId += 1
   abortController?.abort()
 })
 if (canFetchTrains.value)
-  fetchAvailableTrains()
+  fetchAvailableTrains().then().catch((err) => {
+    console.error(err)
+  })
 </script>
 <template>
   <div>
